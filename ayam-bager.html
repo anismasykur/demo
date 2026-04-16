@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayam Bager Purwokerto – Pesan Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire: #E8401C;
+    --fire-dark: #BF3015;
+    --fire-light: #FF6B35;
+    --gold: #F5A623;
+    --dark: #180800;
+    --dark2: #2A1000;
+    --card: #FFFBF8;
+    --border: rgba(232,64,28,0.15);
+    --text: #1A0800;
+    --text2: #7A4A35;
+    --green: #1E8C45;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Outfit', sans-serif; background: #FFF8F5; color: var(--text); min-height: 100vh; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  /* ====== NAV ====== */
+  nav {
+    background: var(--dark);
+    padding: 0 1.25rem;
+    height: 58px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo-icon {
+    width: 36px; height: 36px; background: var(--fire);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .nav-logo-text { color: #fff; font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+  .nav-logo-text span { color: var(--gold); }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .btn-admin { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.6); font-size: 12px; padding: 5px 12px; border-radius: 20px; cursor: pointer; font-family: 'Outfit', sans-serif; }
+  .btn-admin:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
+  /* ====== HERO / LANDING ====== */
+  .hero {
+    background: var(--dark);
+    padding: 2.5rem 1.25rem 3.5rem;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '🔥';
+    position: absolute; top: -20px; right: -20px;
+    font-size: 160px; opacity: 0.06; pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(245,166,35,0.15);
+    border: 1px solid rgba(245,166,35,0.4);
+    color: var(--gold);
+    font-size: 12px; font-weight: 600;
+    padding: 4px 14px; border-radius: 20px; margin-bottom: 14px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    color: #fff; font-size: 32px; line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  .hero h1 span { color: var(--fire-light); }
+  .hero p { color: rgba(255,255,255,0.55); font-size: 14px; margin-bottom: 2rem; }
+  /* order type cards */
+  .order-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 420px; margin: 0 auto; }
+  .otype-card {
+    background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius); padding: 1.1rem 0.5rem; cursor: pointer;
+    text-align: center; transition: all 0.2s;
+  }
+  .otype-card:hover { background: rgba(232,64,28,0.15); border-color: var(--fire); }
+  .otype-card.selected { background: var(--fire); border-color: var(--fire); }
+  .otype-card.selected .otype-label { color: #fff; }
+  .otype-card.selected .otype-sub { color: rgba(255,255,255,0.75); }
+  .otype-icon { font-size: 26px; margin-bottom: 6px; }
+  .otype-label { color: rgba(255,255,255,0.9); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .otype-sub { color: rgba(255,255,255,0.4); font-size: 11px; }
+  .btn-mulai {
+    display: block; width: calc(100% - 0px); max-width: 420px; margin: 1.25rem auto 0;
+    background: var(--fire); color: #fff; border: none;
+    border-radius: var(--radius); padding: 0.9rem; font-size: 16px; font-weight: 700;
+    cursor: pointer; font-family: 'Outfit', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-mulai:hover { background: var(--fire-dark); }
+  /* ====== MENU SCREEN ====== */
+  .menu-header {
+    background: var(--dark2);
+    padding: 1rem 1.25rem 0;
+  }
+  .menu-header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .order-type-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(232,64,28,0.2); border: 1px solid rgba(232,64,28,0.4);
+    color: var(--fire-light); font-size: 12px; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px;
+  }
+  .back-btn {
+    background: transparent; border: none; color: rgba(255,255,255,0.6);
+    font-size: 13px; cursor: pointer; font-family: 'Outfit', sans-serif;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .back-btn:hover { color: #fff; }
+  .cat-tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 0;
+    scrollbar-width: none;
+  }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    white-space: nowrap; padding: 8px 18px;
+    border-radius: 10px 10px 0 0;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; font-family: 'Outfit', sans-serif;
+    background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.5);
+    transition: all 0.15s;
+  }
+  .cat-tab.active { background: #FFF8F5; color: var(--fire); }
+  /* menu list */
+  .menu-body { padding: 1rem 1.25rem 100px; }
+  .menu-item {
+    background: #fff; border-radius: var(--radius);
+    border: 1px solid var(--border); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    transition: box-shadow 0.15s;
+  }
+  .menu-item:hover { box-shadow: 0 4px 16px rgba(232,64,28,0.1); }
+  .menu-item-img {
+    width: 68px; height: 68px; border-radius: 10px;
+    background: linear-gradient(135deg, #FFE4D6, #FFCDB5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; flex-shrink: 0;
+  }
+  .menu-item-info { flex: 1; }
+  .menu-item-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .menu-item-desc { font-size: 11px; color: var(--text2); margin-bottom: 6px; line-height: 1.4; }
+  .menu-item-price { font-size: 15px; font-weight: 700; color: var(--fire); }
+  .spicy-badge {
+    display: inline-block; background: #FFF0ED; color: var(--fire);
+    font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+    margin-left: 6px; vertical-align: middle;
+  }
+  .qty-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .qty-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; line-height: 1; cursor: pointer; border: 2px solid var(--fire);
+    background: #fff; color: var(--fire); font-family: 'Outfit', sans-serif;
+    transition: all 0.1s;
+  }
+  .qty-btn:hover { background: var(--fire); color: #fff; }
+  .qty-num { font-size: 15px; font-weight: 700; min-width: 20px; text-align: center; }
+  /* cart bar */
+  .cart-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--fire); padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; z-index: 50;
+    box-shadow: 0 -4px 20px rgba(232,64,28,0.3);
+    transform: translateY(100%); transition: transform 0.3s;
+  }
+  .cart-bar.visible { transform: translateY(0); }
+  .cart-bar-left { display: flex; align-items: center; gap: 10px; }
+  .cart-icon-wrap {
+    background: rgba(255,255,255,0.2); width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .cart-count { color: #fff; font-size: 13px; font-weight: 500; }
+  .cart-count strong { display: block; font-size: 15px; font-weight: 700; }
+  .cart-total { color: #fff; font-size: 18px; font-weight: 800; }
+  .cart-cta {
+    background: rgba(255,255,255,0.2); color: #fff;
+    font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 10px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  /* ====== CHECKOUT ====== */
+  .checkout-body { padding: 1.25rem; padding-bottom: 120px; }
+  .section-card {
+    background: #fff; border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 1.1rem; margin-bottom: 12px;
+  }
+  .section-card h3 { font-size: 13px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px 12px;
+    border: 1.5px solid #E8E0DC; border-radius: var(--radius-sm);
+    font-size: 14px; font-family: 'Outfit', sans-serif; color: var(--text);
+    background: #FFFBF8; outline: none; transition: border-color 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--fire);
+  }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+  .order-summary-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid #F5EDE8; font-size: 14px;
+  }
+  .order-summary-item:last-child { border-bottom: none; }
+  .order-summary-item .item-name { color: var(--text); font-weight: 500; }
+  .order-summary-item .item-qty { color: var(--text2); font-size: 12px; }
+  .order-summary-item .item-price { font-weight: 700; color: var(--fire); }
+  .divider { border: none; border-top: 1.5px dashed #E8DDD8; margin: 10px 0; }
+  .total-row { display: flex; justify-content: space-between; align-items: center; font-size: 15px; margin-bottom: 5px; }
+  .total-row.grand { font-size: 18px; font-weight: 800; color: var(--fire); }
+  .total-row .label { color: var(--text2); font-weight: 500; }
+  .ongkir-info {
+    background: #FFF3E0; border: 1px solid rgba(245,166,35,0.3);
+    border-radius: var(--radius-sm); padding: 10px 12px;
+    font-size: 12px; color: #8B6000; margin-bottom: 12px;
+  }
+  /* ====== ZONA ONGKIR ====== */
+  .zone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .zone-item {
+    background: #FFFBF8; border: 1.5px solid #E8E0DC; border-radius: var(--radius-sm);
+    padding: 10px; cursor: pointer; transition: all 0.15s; text-align: center;
+  }
+  .zone-item:hover { border-color: var(--fire); }
+  .zone-item.selected { background: #FFF0ED; border-color: var(--fire); }
+  .zone-item .zone-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .zone-item .zone-price { font-size: 12px; color: var(--fire); font-weight: 700; margin-top: 2px; }
+  /* ====== BUTTON ORDER ====== */
+  .btn-order {
+    display: block; width: 100%;
+    background: var(--green); color: #fff; border: none;
+    border-radius: var(--radius); padding: 1rem;
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: opacity 0.15s;
+  }
+  .btn-order:hover { opacity: 0.9; }
+  .btn-order.wa { background: #25D366; }
+  .btn-order-wrap { position: fixed; bottom: 0; left: 0; right: 0; padding: 14px 20px; background: #FFF8F5; border-top: 1px solid var(--border); }
+  /* ====== NOTA / SUCCESS ====== */
+  .nota-screen { padding: 1.5rem 1.25rem; text-align: center; }
+  .nota-icon { font-size: 60px; margin-bottom: 1rem; }
+  .nota-title { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--text); margin-bottom: 6px; }
+  .nota-sub { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; }
+  .nota-card { background: #fff; border-radius: var(--radius); border: 1px solid var(--border); padding: 1.1rem; text-align: left; margin-bottom: 1rem; }
+  .nota-no { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .nota-no strong { font-size: 20px; font-weight: 800; color: var(--fire); }
+  .btn-back-menu {
+    display: block; width: 100%; background: var(--fire); color: #fff;
+    border: none; border-radius: var(--radius); padding: 0.9rem;
+    font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Outfit', sans-serif;
+  }
+  /* ====== ADMIN ====== */
+  .admin-screen { background: #F4F6F9; min-height: 100vh; }
+  .admin-nav {
+    background: var(--dark); padding: 0 1.5rem; height: 58px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .admin-title { color: #fff; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .admin-badge { background: var(--fire); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+  .admin-body { padding: 1.25rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .stat-card { background: #fff; border-radius: var(--radius-sm); padding: 1rem; border: 1px solid #E5E9EF; }
+  .stat-label { font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .stat-value { font-size: 24px; font-weight: 800; color: var(--text); }
+  .stat-value.fire { color: var(--fire); }
+  .stat-value.green { color: var(--green); }
+  .orders-list { }
+  .admin-order-card {
+    background: #fff; border-radius: var(--radius); border: 1px solid #E5E9EF;
+    padding: 14px; margin-bottom: 10px;
+  }
+  .admin-order-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+  .admin-order-no { font-size: 11px; color: #888; }
+  .admin-order-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .status-badge {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+    white-space: nowrap;
+  }
+  .status-baru { background: #FFF3CD; color: #856404; }
+  .status-proses { background: #CCE5FF; color: #004085; }
+  .status-siap { background: #D4EDDA; color: #155724; }
+  .status-selesai { background: #E2E3E5; color: #383D41; }
+  .admin-order-items { font-size: 13px; color: #555; margin-bottom: 8px; }
+  .admin-order-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #888; margin-bottom: 10px; }
+  .meta-tag {
+    background: #F4F6F9; padding: 2px 8px; border-radius: 6px; color: #555;
+  }
+  .meta-tag.type-takeaway { background: #FFF0ED; color: var(--fire); }
+  .meta-tag.type-delivery { background: #EEF2FF; color: #4355B0; }
+  .meta-tag.type-ditempat { background: #ECFDF5; color: var(--green); }
+  .admin-order-total { font-size: 16px; font-weight: 800; color: var(--fire); }
+  .status-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-status {
+    font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px;
+    border: 1.5px solid; cursor: pointer; font-family: 'Outfit', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-status-proses { border-color: #004085; color: #004085; background: #fff; }
+  .btn-status-proses:hover { background: #004085; color: #fff; }
+  .btn-status-siap { border-color: var(--green); color: var(--green); background: #fff; }
+  .btn-status-siap:hover { background: var(--green); color: #fff; }
+  .btn-status-selesai { border-color: #888; color: #888; background: #fff; }
+  .btn-status-selesai:hover { background: #888; color: #fff; }
+  .btn-hapus { border-color: #E8401C; color: #E8401C; background: #fff; }
+  .btn-hapus:hover { background: #E8401C; color: #fff; }
+  .admin-filter { display: flex; gap: 6px; margin-bottom: 1rem; overflow-x: auto; }
+  .filter-btn {
+    white-space: nowrap; font-size: 12px; font-weight: 600; padding: 6px 14px;
+    border-radius: 20px; border: 1.5px solid #D0D7DE; background: #fff;
+    cursor: pointer; font-family: 'Outfit', sans-serif; color: #555;
+    transition: all 0.15s;
+  }
+  .filter-btn.active { background: var(--fire); color: #fff; border-color: var(--fire); }
+  .empty-orders { text-align: center; padding: 3rem 1rem; color: #aaa; }
+  .empty-orders .e-icon { font-size: 40px; margin-bottom: 8px; }
+  /* ====== LOGIN ====== */
+  .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--dark); }
+  .login-card { background: #fff; border-radius: var(--radius); padding: 2rem; width: 100%; max-width: 320px; text-align: center; }
+  .login-card h2 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .login-card p { font-size: 13px; color: var(--text2); margin-bottom: 1.5rem; }
+  .login-card input {
+    width: 100%; padding: 10px 12px; border: 1.5px solid #E8E0DC; border-radius: var(--radius-sm);
+    font-size: 14px; font-family: 'Outfit', sans-serif; outline: none; margin-bottom: 10px;
+  }
+  .login-card input:focus { border-color: var(--fire); }
+  .btn-login {
+    width: 100%; background: var(--fire); color: #fff; border: none; border-radius: var(--radius-sm);
+    padding: 10px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Outfit', sans-serif;
+  }
+  .login-err { color: var(--fire); font-size: 12px; margin-top: 6px; display: none; }
+  /* ====== UTILS ====== */
+  .wa-float {
+    position: fixed; bottom: 80px; right: 16px;
+    background: #25D366; color: #fff; width: 50px; height: 50px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; cursor: pointer; box-shadow: 0 4px 16px rgba(37,211,102,0.4);
+    text-decoration: none; z-index: 60;
+  }
+  .no-orders { text-align: center; padding: 3rem 1rem; color: var(--text2); }
+  .refreshing { opacity: 0.5; pointer-events: none; }
+  @media (max-width: 400px) {
+    .order-types { grid-template-columns: repeat(3, 1fr); }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== CUSTOMER NAV ===== -->
+<nav id="cust-nav">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">🔥</div>
+    <div class="nav-logo-text">Ayam <span>Bager</span></div>
+  </div>
+  <div class="nav-right">
+    <button class="btn-admin" onclick="gotoAdmin()">Admin ⚙️</button>
+  </div>
+</nav>
+
+<!-- ===== LANDING SCREEN ===== -->
+<div id="screen-landing" class="screen active">
+  <div class="hero">
+    <div class="hero-badge">🏠 Purwokerto • Buka 10.00 – 22.00</div>
+    <h1>Ayam <span>Hot & Crispy</span><br>Khas Purwokerto</h1>
+    <p>Pesan sekarang, siap dalam 15–20 menit</p>
+    <div class="order-types" id="order-types">
+      <div class="otype-card selected" onclick="selectType('ditempat', this)">
+        <div class="otype-icon">🍽️</div>
+        <div class="otype-label">Di Tempat</div>
+        <div class="otype-sub">Makan langsung</div>
+      </div>
+      <div class="otype-card" onclick="selectType('takeaway', this)">
+        <div class="otype-icon">🛍️</div>
+        <div class="otype-label">Takeaway</div>
+        <div class="otype-sub">Bawa pulang</div>
+      </div>
+      <div class="otype-card" onclick="selectType('delivery', this)">
+        <div class="otype-icon">🛵</div>
+        <div class="otype-label">Delivery</div>
+        <div class="otype-sub">Antar ke rumah</div>
+      </div>
+    </div>
+    <button class="btn-mulai" onclick="startOrder()">Lihat Menu →</button>
+  </div>
+  <div style="padding: 1.25rem;">
+    <div style="background:#fff;border-radius:var(--radius);border:1px solid var(--border);padding:1rem;display:flex;gap:12px;align-items:center;">
+      <div style="font-size:28px;">📍</div>
+      <div>
+        <div style="font-weight:700;font-size:14px;">Jl. Contoh No. 1, Purwokerto</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px;">WhatsApp: <a href="https://wa.me/6289602888552" style="color:var(--fire);font-weight:600;">+62 812-3456-7890</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MENU SCREEN ===== -->
+<div id="screen-menu" class="screen">
+  <div class="menu-header">
+    <div class="menu-header-top">
+      <button class="back-btn" onclick="goBack('landing')">← Kembali</button>
+      <div class="order-type-badge" id="menu-type-badge">🍽️ Di Tempat</div>
+    </div>
+    <div class="cat-tabs" id="cat-tabs"></div>
+  </div>
+  <div class="menu-body" id="menu-body"></div>
+  <div class="cart-bar" id="cart-bar" onclick="gotoCheckout()">
+    <div class="cart-bar-left">
+      <div class="cart-icon-wrap">🛒</div>
+      <div class="cart-count">
+        <strong id="cb-count">0 item</strong>
+        <span id="cb-items">-</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="cart-total" id="cb-total">Rp 0</div>
+      <div class="cart-cta">Pesan →</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHECKOUT SCREEN ===== -->
+<div id="screen-checkout" class="screen">
+  <nav style="background:var(--dark);padding:0 1.25rem;height:50px;display:flex;align-items:center;gap:10px;">
+    <button class="back-btn" onclick="goBack('menu')">← Menu</button>
+    <span style="color:#fff;font-size:14px;font-weight:700;">Konfirmasi Pesanan</span>
+  </nav>
+  <div class="checkout-body" id="checkout-body"></div>
+  <div class="btn-order-wrap">
+    <button class="btn-order" id="btn-place-order" onclick="placeOrder()">Pesan Sekarang</button>
+  </div>
+</div>
+
+<!-- ===== SUCCESS SCREEN ===== -->
+<div id="screen-success" class="screen">
+  <div class="nota-screen" id="nota-body"></div>
+</div>
+
+<!-- ===== ADMIN LOGIN ===== -->
+<div id="screen-admin-login" class="screen">
+  <div class="login-screen">
+    <div class="login-card">
+      <div style="font-size:36px;margin-bottom:8px;">🔒</div>
+      <h2>Admin Panel</h2>
+      <p>Masukkan password untuk masuk</p>
+      <input type="password" id="admin-pass" placeholder="Password..." onkeydown="if(event.key==='Enter')adminLogin()" />
+      <button class="btn-login" onclick="adminLogin()">Masuk</button>
+      <div class="login-err" id="login-err">Password salah!</div>
+      <div style="margin-top:12px;"><button style="background:none;border:none;color:var(--text2);font-size:12px;cursor:pointer;" onclick="showScreen('landing');document.getElementById('cust-nav').style.display='flex'">← Kembali ke menu</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN DASHBOARD ===== -->
+<div id="screen-admin" class="screen admin-screen">
+  <div class="admin-nav">
+    <div class="admin-title">
+      🔥 Ayam Bager <span class="admin-badge">ADMIN</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button onclick="renderAdmin()" style="background:rgba(255,255,255,0.1);border:none;color:#fff;font-size:12px;padding:5px 10px;border-radius:6px;cursor:pointer;">↻ Refresh</button>
+      <button onclick="adminLogout()" style="background:none;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);font-size:12px;padding:5px 10px;border-radius:6px;cursor:pointer;">Keluar</button>
+    </div>
+  </div>
+  <div class="admin-body" id="admin-body"></div>
+</div>
+
+<script>
+// ===== DATA =====
+const MENUS = {
+  "Ayam": [
+    { id:"a1", name:"Ayam Hot Lava", desc:"Ayam crispy saus lava extra pedas, sensasi terbakar!", price:28000, icon:"🌋", spicy:true },
+    { id:"a2", name:"Ayam Geprek", desc:"Ayam geprek sambal bawang pilihan tingkat pedas", price:25000, icon:"👊", spicy:true },
+    { id:"a3", name:"Ayam Keju Mozarela", desc:"Ayam crispy lumer keju mozarela meleleh", price:32000, icon:"🧀", spicy:false },
+    { id:"a4", name:"Ayam Sambal Bawang", desc:"Ayam goreng rempah sambal bawang khas Bager", price:27000, icon:"🌶️", spicy:true },
+  ],
+  "Minuman": [
+    { id:"m1", name:"Es Teh Manis", desc:"Teh manis segar dengan es batu", price:5000, icon:"🧊", spicy:false },
+    { id:"m2", name:"Es Jeruk", desc:"Jeruk peras segar, manis asam menyegarkan", price:8000, icon:"🍊", spicy:false },
+    { id:"m3", name:"Es Teh Tarik", desc:"Teh tarik creamy dingin", price:9000, icon:"🥛", spicy:false },
+    { id:"m4", name:"Es Lemon Tea", desc:"Lemon tea segar dengan mint", price:10000, icon:"🍋", spicy:false },
+    { id:"m5", name:"Air Mineral", desc:"Aqua dingin/suhu ruang", price:4000, icon:"💧", spicy:false },
+  ],
+  "Tambahan": [
+    { id:"t1", name:"Nasi Putih", desc:"Nasi pulen hangat", price:5000, icon:"🍚", spicy:false },
+    { id:"t2", name:"Sambal Extra", desc:"Sambal terasi / bawang / ijo pilihan", price:3000, icon:"🌶️", spicy:true },
+    { id:"t3", name:"Lalapan", desc:"Timun, kol, kemangi, tomat segar", price:3000, icon:"🥬", spicy:false },
+    { id:"t4", name:"Tahu/Tempe Goreng", desc:"Tahu tempe goreng renyah", price:5000, icon:"🟫", spicy:false },
+  ]
+};
+
+const ZONES = [
+  { id:"z1", name:"Purwokerto Kota", price:5000 },
+  { id:"z2", name:"Sokaraja", price:8000 },
+  { id:"z3", name:"Purbalingga", price:12000 },
+  { id:"z4", name:"Banyumas", price:10000 },
+  { id:"z5", name:"Kembaran", price:7000 },
+  { id:"z6", name:"Lainnya", price:15000 },
+];
+
+const ADMIN_PASS = "bager123";
+const WA_NUMBER = "6289602888552"; // Ganti dengan nomor WA restoran
+
+let orderType = 'ditempat';
+let cart = {};
+let currentCategory = "Ayam";
+let activeFilter = "semua";
+
+// ===== SCREENS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ===== ORDER TYPE =====
+function selectType(type, el) {
+  orderType = type;
+  document.querySelectorAll('.otype-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function startOrder() {
+  showScreen('menu');
+  renderCatTabs();
+  renderMenu(currentCategory);
+  updateBadge();
+}
+
+// ===== MENU =====
+const typeLabels = { ditempat:'🍽️ Di Tempat', takeaway:'🛍️ Takeaway', delivery:'🛵 Delivery' };
+
+function updateBadge() {
+  document.getElementById('menu-type-badge').textContent = typeLabels[orderType] || '';
+}
+
+function renderCatTabs() {
+  const tabs = document.getElementById('cat-tabs');
+  tabs.innerHTML = Object.keys(MENUS).map(cat =>
+    `<button class="cat-tab${cat===currentCategory?' active':''}" onclick="switchCat('${cat}')">${cat}</button>`
+  ).join('');
+}
+
+function switchCat(cat) {
+  currentCategory = cat;
+  renderCatTabs();
+  renderMenu(cat);
+}
+
+function renderMenu(cat) {
+  const body = document.getElementById('menu-body');
+  body.innerHTML = MENUS[cat].map(item => {
+    const qty = cart[item.id] ? cart[item.id].qty : 0;
+    return `<div class="menu-item">
+      <div class="menu-item-img">${item.icon}</div>
+      <div class="menu-item-info">
+        <div class="menu-item-name">${item.name}${item.spicy ? '<span class="spicy-badge">🌶 Pedas</span>':''}</div>
+        <div class="menu-item-desc">${item.desc}</div>
+        <div class="menu-item-price">Rp ${item.price.toLocaleString('id-ID')}</div>
+      </div>
+      <div class="qty-wrap">
+        <button class="qty-btn" onclick="changeQty('${item.id}',-1,'${cat}')">−</button>
+        <span class="qty-num" id="qty-${item.id}">${qty}</span>
+        <button class="qty-btn" onclick="changeQty('${item.id}',1,'${cat}')">+</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function changeQty(id, delta, cat) {
+  const item = MENUS[cat].find(m => m.id === id);
+  if (!cart[id]) cart[id] = { qty: 0, ...item };
+  cart[id].qty = Math.max(0, cart[id].qty + delta);
+  if (cart[id].qty === 0) delete cart[id];
+  const el = document.getElementById('qty-' + id);
+  if (el) el.textContent = cart[id] ? cart[id].qty : 0;
+  updateCartBar();
+}
+
+function updateCartBar() {
+  const items = Object.values(cart);
+  const count = items.reduce((s, i) => s + i.qty, 0);
+  const total = items.reduce((s, i) => s + i.qty * i.price, 0);
+  const bar = document.getElementById('cart-bar');
+  if (count > 0) {
+    bar.classList.add('visible');
+    document.getElementById('cb-count').textContent = count + ' item';
+    document.getElementById('cb-items').textContent = items.map(i=>i.name.split(' ').slice(0,2).join(' ')).join(', ');
+    document.getElementById('cb-total').textContent = 'Rp ' + total.toLocaleString('id-ID');
+  } else {
+    bar.classList.remove('visible');
+  }
+}
+
+function getSubtotal() {
+  return Object.values(cart).reduce((s, i) => s + i.qty * i.price, 0);
+}
+
+// ===== CHECKOUT =====
+let selectedZone = null;
+
+function gotoCheckout() {
+  if (Object.keys(cart).length === 0) return;
+  showScreen('checkout');
+  renderCheckout();
+}
+
+function renderCheckout() {
+  const sub = getSubtotal();
+  const body = document.getElementById('checkout-body');
+  let deliverySection = '';
+  if (orderType === 'delivery') {
+    deliverySection = `
+    <div class="section-card">
+      <h3>Zona Pengiriman</h3>
+      <div class="ongkir-info">📍 Pilih zona untuk menghitung ongkos kirim</div>
+      <div class="zone-grid" id="zone-grid">
+        ${ZONES.map(z => `<div class="zone-item" id="zone-${z.id}" onclick="selectZone('${z.id}')">
+          <div class="zone-name">${z.name}</div>
+          <div class="zone-price">Rp ${z.price.toLocaleString('id-ID')}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="section-card">
+      <h3>Alamat Pengiriman</h3>
+      <div class="form-group"><label>Nama Penerima</label><input type="text" id="del-name" placeholder="Nama lengkap..." /></div>
+      <div class="form-group"><label>No. HP / WhatsApp</label><input type="tel" id="del-phone" placeholder="08xx-xxxx-xxxx" /></div>
+      <div class="form-group"><label>Alamat Lengkap</label><textarea id="del-addr" placeholder="Jalan, RT/RW, Kelurahan..."></textarea></div>
+      <div class="form-group"><label>Catatan (opsional)</label><input type="text" id="del-note" placeholder="Patokan rumah, dll..." /></div>
+    </div>`;
+  } else if (orderType === 'takeaway') {
+    deliverySection = `
+    <div class="section-card">
+      <h3>Info Pemesan</h3>
+      <div class="form-group"><label>Nama</label><input type="text" id="tw-name" placeholder="Nama Anda..." /></div>
+      <div class="form-group"><label>No. WhatsApp</label><input type="tel" id="tw-phone" placeholder="08xx-xxxx-xxxx" /></div>
+      <div class="form-group"><label>Waktu Ambil</label>
+        <select id="tw-time">
+          <option>Sekarang (±15–20 mnt)</option>
+          <option>30 menit lagi</option>
+          <option>1 jam lagi</option>
+          <option>Jadwalkan waktu lain</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Catatan</label><input type="text" id="tw-note" placeholder="Catatan tambahan..." /></div>
+    </div>`;
+  } else {
+    deliverySection = `
+    <div class="section-card">
+      <h3>Info Meja</h3>
+      <div class="form-group"><label>Nama</label><input type="text" id="dt-name" placeholder="Nama Anda..." /></div>
+      <div class="form-group"><label>Nomor Meja</label>
+        <select id="dt-table">
+          ${Array.from({length:15},(_,i)=>`<option>Meja ${i+1}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Catatan</label><input type="text" id="dt-note" placeholder="Request khusus..." /></div>
+    </div>`;
+  }
+
+  const orderItems = Object.values(cart).map(i =>
+    `<div class="order-summary-item">
+      <div><span class="item-name">${i.icon} ${i.name}</span> <span class="item-qty">×${i.qty}</span></div>
+      <div class="item-price">Rp ${(i.qty*i.price).toLocaleString('id-ID')}</div>
+    </div>`).join('');
+
+  body.innerHTML = `
+    ${deliverySection}
+    <div class="section-card">
+      <h3>Ringkasan Pesanan</h3>
+      ${orderItems}
+      <hr class="divider">
+      <div class="total-row"><span class="label">Subtotal</span><span>Rp ${sub.toLocaleString('id-ID')}</span></div>
+      ${orderType==='delivery'?`<div class="total-row" id="ongkir-row"><span class="label">Ongkos Kirim</span><span id="ongkir-val">Pilih zona</span></div>`:''}
+      <div class="total-row grand"><span class="label">Total</span><span id="grand-total">Rp ${sub.toLocaleString('id-ID')}</span></div>
+    </div>`;
+
+  const btn = document.getElementById('btn-place-order');
+  if (orderType === 'takeaway') {
+    btn.className = 'btn-order wa';
+    btn.innerHTML = '<span>💬</span> Kirim ke WhatsApp';
+  } else {
+    btn.className = 'btn-order';
+    btn.innerHTML = '✅ Konfirmasi Pesanan';
+  }
+}
+
+function selectZone(zid) {
+  selectedZone = ZONES.find(z => z.id === zid);
+  document.querySelectorAll('.zone-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById('zone-' + zid).classList.add('selected');
+  const sub = getSubtotal();
+  const total = sub + selectedZone.price;
+  document.getElementById('ongkir-val').textContent = 'Rp ' + selectedZone.price.toLocaleString('id-ID');
+  document.getElementById('grand-total').textContent = 'Rp ' + total.toLocaleString('id-ID');
+}
+
+// ===== PLACE ORDER =====
+function placeOrder() {
+  const sub = getSubtotal();
+  let name='', phone='', note='', table='', addr='', ongkir=0, waktu='';
+
+  if (orderType === 'delivery') {
+    name = document.getElementById('del-name')?.value.trim();
+    phone = document.getElementById('del-phone')?.value.trim();
+    addr = document.getElementById('del-addr')?.value.trim();
+    note = document.getElementById('del-note')?.value.trim();
+    if (!name) { alert('Nama penerima harus diisi!'); return; }
+    if (!phone) { alert('Nomor HP harus diisi!'); return; }
+    if (!addr) { alert('Alamat harus diisi!'); return; }
+    if (!selectedZone) { alert('Pilih zona pengiriman!'); return; }
+    ongkir = selectedZone.price;
+  } else if (orderType === 'takeaway') {
+    name = document.getElementById('tw-name')?.value.trim();
+    phone = document.getElementById('tw-phone')?.value.trim();
+    waktu = document.getElementById('tw-time')?.value;
+    note = document.getElementById('tw-note')?.value.trim();
+    if (!name) { alert('Nama harus diisi!'); return; }
+  } else {
+    name = document.getElementById('dt-name')?.value.trim();
+    table = document.getElementById('dt-table')?.value;
+    note = document.getElementById('dt-note')?.value.trim();
+    if (!name) { alert('Nama harus diisi!'); return; }
+  }
+
+  const total = sub + ongkir;
+  const orderNo = 'AB' + Date.now().toString().slice(-5);
+  const items = Object.values(cart);
+  const time = new Date().toLocaleString('id-ID', { dateStyle:'short', timeStyle:'short' });
+
+  const order = { id: orderNo, name, phone, addr, note, table, waktu, type: orderType, items, sub, ongkir, total, status:'baru', time, zone: selectedZone?.name || '' };
+
+  // Save to localStorage
+  const orders = JSON.parse(localStorage.getItem('bager_orders') || '[]');
+  orders.unshift(order);
+  localStorage.setItem('bager_orders', JSON.stringify(orders));
+
+  if (orderType === 'takeaway') {
+    sendWhatsApp(order);
+  } else if (orderType === 'delivery') {
+    sendWhatsApp(order);
+  }
+
+  showSuccess(order);
+}
+
+function sendWhatsApp(order) {
+  const itemsText = order.items.map(i => `- ${i.name} x${i.qty} = Rp ${(i.qty*i.price).toLocaleString('id-ID')}`).join('\n');
+  let msg = `🔥 *PESANAN AYAM BAGER PURWOKERTO*\n`;
+  msg += `━━━━━━━━━━━━━━━━━\n`;
+  msg += `📋 No. Pesanan: *${order.id}*\n`;
+  msg += `👤 Nama: *${order.name}*\n`;
+  if (order.phone) msg += `📱 HP: ${order.phone}\n`;
+  msg += `📦 Tipe: *${order.type === 'takeaway' ? 'Takeaway/Bungkus' : 'Delivery/Antar'}*\n`;
+  if (order.waktu) msg += `⏰ Waktu Ambil: ${order.waktu}\n`;
+  if (order.zone) msg += `📍 Zona: ${order.zone}\n`;
+  if (order.addr) msg += `🏠 Alamat: ${order.addr}\n`;
+  if (order.note) msg += `📝 Catatan: ${order.note}\n`;
+  msg += `━━━━━━━━━━━━━━━━━\n`;
+  msg += `*DAFTAR PESANAN:*\n${itemsText}\n`;
+  msg += `━━━━━━━━━━━━━━━━━\n`;
+  msg += `💰 Subtotal: Rp ${order.sub.toLocaleString('id-ID')}\n`;
+  if (order.ongkir > 0) msg += `🛵 Ongkos Kirim: Rp ${order.ongkir.toLocaleString('id-ID')}\n`;
+  msg += `💵 *TOTAL: Rp ${order.total.toLocaleString('id-ID')}*\n`;
+  msg += `━━━━━━━━━━━━━━━━━\n`;
+  msg += `Terima kasih! Pesanan kami siapkan segera 🙏`;
+
+  const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+function showSuccess(order) {
+  showScreen('success');
+  const body = document.getElementById('nota-body');
+  const typeIcon = { ditempat:'🍽️', takeaway:'🛍️', delivery:'🛵' };
+  const typeText = { ditempat:'Makan di Tempat', takeaway:'Takeaway / Bungkus', delivery:'Delivery / Antar' };
+
+  const itemRows = order.items.map(i =>
+    `<div class="order-summary-item">
+      <div><span>${i.icon} ${i.name}</span> <span style="color:var(--text2);font-size:12px;">×${i.qty}</span></div>
+      <span style="font-weight:700;color:var(--fire);">Rp ${(i.qty*i.price).toLocaleString('id-ID')}</span>
+    </div>`).join('');
+
+  body.innerHTML = `
+    <div class="nota-icon">✅</div>
+    <div class="nota-title">Pesanan Masuk!</div>
+    <div class="nota-sub">${order.type!=='ditempat'?'Pesanan dikirim ke WhatsApp restoran kami':'Silakan tunggu, pesanan sedang disiapkan'}</div>
+    <div class="nota-card">
+      <div class="nota-no">No. Pesanan<br><strong>#${order.id}</strong></div>
+      <hr class="divider" style="margin:8px 0;">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:8px;">${typeIcon[order.type]} ${typeText[order.type]} • ${order.time}</div>
+      ${order.table ? `<div style="font-size:13px;color:var(--text);margin-bottom:8px;">🪑 ${order.table}</div>`:''}
+      ${order.addr ? `<div style="font-size:13px;color:var(--text);margin-bottom:8px;">🏠 ${order.addr}</div>`:''}
+      ${itemRows}
+      <hr class="divider">
+      ${order.ongkir?`<div class="total-row"><span class="label" style="color:var(--text2);">Ongkos Kirim</span><span>Rp ${order.ongkir.toLocaleString('id-ID')}</span></div>`:''}
+      <div class="total-row grand"><span class="label">Total Bayar</span><span>Rp ${order.total.toLocaleString('id-ID')}</span></div>
+    </div>
+    ${order.type!=='ditempat' ? `<button class="btn-order wa" style="margin-bottom:10px;" onclick="sendWhatsAppAgain('${order.id}')">💬 Kirim Ulang ke WhatsApp</button>`:''}
+    <button class="btn-back-menu" onclick="resetOrder()">+ Pesan Lagi</button>
+    <div style="margin-top:12px;font-size:12px;color:var(--text2);">Pertanyaan? Hubungi kami di WhatsApp</div>`;
+
+  cart = {};
+  selectedZone = null;
+  updateCartBar();
+}
+
+function sendWhatsAppAgain(orderId) {
+  const orders = JSON.parse(localStorage.getItem('bager_orders') || '[]');
+  const order = orders.find(o => o.id === orderId);
+  if (order) sendWhatsApp(order);
+}
+
+function resetOrder() {
+  cart = {};
+  selectedZone = null;
+  orderType = 'ditempat';
+  document.querySelectorAll('.otype-card').forEach((c,i) => { c.classList.remove('selected'); if(i===0) c.classList.add('selected'); });
+  updateCartBar();
+  showScreen('landing');
+}
+
+function goBack(to) {
+  showScreen(to);
+  if (to === 'menu') { renderCatTabs(); renderMenu(currentCategory); }
+}
+
+// ===== ADMIN =====
+function gotoAdmin() {
+  document.getElementById('cust-nav').style.display = 'none';
+  const adminLoggedIn = sessionStorage.getItem('bager_admin');
+  if (adminLoggedIn === 'yes') {
+    showScreen('admin');
+    renderAdmin();
+  } else {
+    showScreen('admin-login');
+  }
+}
+
+function adminLogin() {
+  const pass = document.getElementById('admin-pass').value;
+  if (pass === ADMIN_PASS) {
+    sessionStorage.setItem('bager_admin', 'yes');
+    document.getElementById('login-err').style.display = 'none';
+    showScreen('admin');
+    renderAdmin();
+  } else {
+    document.getElementById('login-err').style.display = 'block';
+  }
+}
+
+function adminLogout() {
+  sessionStorage.removeItem('bager_admin');
+  document.getElementById('admin-pass').value = '';
+  document.getElementById('cust-nav').style.display = 'flex';
+  showScreen('landing');
+}
+
+function renderAdmin() {
+  const all = JSON.parse(localStorage.getItem('bager_orders') || '[]');
+  const body = document.getElementById('admin-body');
+
+  const baru = all.filter(o=>o.status==='baru').length;
+  const proses = all.filter(o=>o.status==='proses').length;
+  const today = all.filter(o => o.time && new Date(o.time.split(',')[0].split('/').reverse().join('-')) >= new Date(new Date().toDateString())).length;
+  const revenue = all.filter(o=>o.status!=='batal').reduce((s,o)=>s+o.total,0);
+
+  const filtered = activeFilter==='semua' ? all : all.filter(o=>o.status===activeFilter || o.type===activeFilter);
+
+  const statusMap = { baru:'Baru', proses:'Diproses', siap:'Siap', selesai:'Selesai', batal:'Dibatal' };
+  const typeClass = { takeaway:'type-takeaway', delivery:'type-delivery', ditempat:'type-ditempat' };
+  const typeLabel = { takeaway:'🛍️ Takeaway', delivery:'🛵 Delivery', ditempat:'🍽️ Di Tempat' };
+
+  const orderCards = filtered.length === 0
+    ? `<div class="empty-orders"><div class="e-icon">📋</div><div>Belum ada pesanan</div></div>`
+    : filtered.map(o => `
+    <div class="admin-order-card" id="ocard-${o.id}">
+      <div class="admin-order-top">
+        <div>
+          <div class="admin-order-no">#${o.id} • ${o.time}</div>
+          <div class="admin-order-name">${o.name}</div>
+        </div>
+        <div class="status-badge status-${o.status}">${statusMap[o.status]||o.status}</div>
+      </div>
+      <div class="admin-order-items">${o.items.map(i=>`${i.icon} ${i.name} ×${i.qty}`).join(' &nbsp;|&nbsp; ')}</div>
+      <div class="admin-order-meta">
+        <span class="meta-tag ${typeClass[o.type]||''}">${typeLabel[o.type]||o.type}</span>
+        ${o.table?`<span class="meta-tag">🪑 ${o.table}</span>`:''}
+        ${o.zone?`<span class="meta-tag">📍 ${o.zone}</span>`:''}
+        ${o.phone?`<span class="meta-tag">📱 ${o.phone}</span>`:''}
+      </div>
+      ${o.addr?`<div style="font-size:12px;color:#666;margin-bottom:6px;">🏠 ${o.addr}</div>`:''}
+      ${o.note?`<div style="font-size:12px;color:#888;margin-bottom:6px;">📝 ${o.note}</div>`:''}
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div class="admin-order-total">Rp ${o.total.toLocaleString('id-ID')}</div>
+        <div class="status-btns">
+          ${o.status==='baru'?`<button class="btn-status btn-status-proses" onclick="updateStatus('${o.id}','proses')">Proses</button>`:''}
+          ${o.status==='proses'?`<button class="btn-status btn-status-siap" onclick="updateStatus('${o.id}','siap')">Siap</button>`:''}
+          ${o.status==='siap'?`<button class="btn-status btn-status-selesai" onclick="updateStatus('${o.id}','selesai')">Selesai</button>`:''}
+          ${(o.type==='takeaway'||o.type==='delivery')?`<button class="btn-status" style="border-color:#25D366;color:#25D366;background:#fff;" onclick="resendWA('${o.id}')">💬 WA</button>`:''}
+          <button class="btn-status btn-hapus" onclick="deleteOrder('${o.id}')">Hapus</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  body.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Pesanan Baru</div><div class="stat-value fire">${baru}</div></div>
+      <div class="stat-card"><div class="stat-label">Sedang Proses</div><div class="stat-value">${proses}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Hari Ini</div><div class="stat-value">${all.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Omzet</div><div class="stat-value green" style="font-size:16px;">Rp ${revenue.toLocaleString('id-ID')}</div></div>
+    </div>
+    <div class="admin-filter">
+      ${['semua','baru','proses','siap','selesai','takeaway','delivery','ditempat'].map(f=>
+        `<button class="filter-btn${activeFilter===f?' active':''}" onclick="setFilter('${f}')">${f.charAt(0).toUpperCase()+f.slice(1)}</button>`
+      ).join('')}
+    </div>
+    <div>${orderCards}</div>`;
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  renderAdmin();
+}
+
+function updateStatus(id, status) {
+  const orders = JSON.parse(localStorage.getItem('bager_orders') || '[]');
+  const idx = orders.findIndex(o => o.id === id);
+  if (idx !== -1) { orders[idx].status = status; localStorage.setItem('bager_orders', JSON.stringify(orders)); }
+  renderAdmin();
+}
+
+function deleteOrder(id) {
+  if (!confirm('Hapus pesanan #' + id + '?')) return;
+  const orders = JSON.parse(localStorage.getItem('bager_orders') || '[]');
+  localStorage.setItem('bager_orders', JSON.stringify(orders.filter(o => o.id !== id)));
+  renderAdmin();
+}
+
+function resendWA(id) {
+  const orders = JSON.parse(localStorage.getItem('bager_orders') || '[]');
+  const order = orders.find(o => o.id === id);
+  if (order) sendWhatsApp(order);
+}
+</script>
+</body>
+</html>
